@@ -196,6 +196,11 @@
   - changed-files:
       - any-glob-to-any-file:
           - "extensions/google-gemini-cli-auth/**"
+"extensions: gatewayz":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "extensions/gatewayz/**"
+          - "docs/providers/gatewayz.md"
 "extensions: llm-task":
   - changed-files:
       - any-glob-to-any-file:
