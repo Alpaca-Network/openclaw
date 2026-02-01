@@ -281,6 +281,30 @@ describe("getApiKeyForModel", () => {
     }
   });
 
+  it("resolves Gatewayz API key from env", async () => {
+    const previousGatewayzKey = process.env.GATEWAYZ_API_KEY;
+
+    try {
+      process.env.GATEWAYZ_API_KEY = "gatewayz-test-key";
+
+      vi.resetModules();
+      const { resolveApiKeyForProvider } = await import("./model-auth.js");
+
+      const resolved = await resolveApiKeyForProvider({
+        provider: "gatewayz",
+        store: { version: 1, profiles: {} },
+      });
+      expect(resolved.apiKey).toBe("gatewayz-test-key");
+      expect(resolved.source).toContain("GATEWAYZ_API_KEY");
+    } finally {
+      if (previousGatewayzKey === undefined) {
+        delete process.env.GATEWAYZ_API_KEY;
+      } else {
+        process.env.GATEWAYZ_API_KEY = previousGatewayzKey;
+      }
+    }
+  });
+
   it("prefers Bedrock bearer token over access keys and profile", async () => {
     const previous = {
       bearer: process.env.AWS_BEARER_TOKEN_BEDROCK,

@@ -1,0 +1,14 @@
+{
+  "name": "@openclaw/gatewayz",
+  "version": "2026.1.30",
+  "description": "OpenClaw Gatewayz provider plugin for universal AI inference",
+  "type": "module",
+  "devDependencies": {
+    "openclaw": "workspace:*"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

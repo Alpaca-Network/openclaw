@@ -76,6 +76,16 @@ const OLLAMA_DEFAULT_COST = {
   cacheWrite: 0,
 };
 
+const GATEWAYZ_BASE_URL = "https://api.gatewayz.ai/v1";
+const GATEWAYZ_DEFAULT_CONTEXT_WINDOW = 128000;
+const GATEWAYZ_DEFAULT_MAX_TOKENS = 8192;
+const GATEWAYZ_DEFAULT_COST = {
+  input: 0,
+  output: 0,
+  cacheRead: 0,
+  cacheWrite: 0,
+};
+
 interface OllamaModel {
   name: string;
   modified_at: string;
@@ -394,6 +404,87 @@ async function buildOllamaProvider(): Promise<ProviderConfig> {
   };
 }
 
+function buildGatewayzProvider(): ProviderConfig {
+  return {
+    baseUrl: GATEWAYZ_BASE_URL,
+    api: "openai-completions",
+    models: [
+      {
+        id: "gpt-4o",
+        name: "GPT-4o",
+        reasoning: false,
+        input: ["text", "image"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: GATEWAYZ_DEFAULT_CONTEXT_WINDOW,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "gpt-4o-mini",
+        name: "GPT-4o Mini",
+        reasoning: false,
+        input: ["text", "image"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: GATEWAYZ_DEFAULT_CONTEXT_WINDOW,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "claude-3-5-sonnet-20241022",
+        name: "Claude 3.5 Sonnet",
+        reasoning: false,
+        input: ["text", "image"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: 200000,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "claude-3-5-haiku-20241022",
+        name: "Claude 3.5 Haiku",
+        reasoning: false,
+        input: ["text", "image"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: 200000,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "gemini-1.5-pro",
+        name: "Gemini 1.5 Pro",
+        reasoning: false,
+        input: ["text", "image"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: 1000000,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "gemini-1.5-flash",
+        name: "Gemini 1.5 Flash",
+        reasoning: false,
+        input: ["text", "image"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: 1000000,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "deepseek-chat",
+        name: "DeepSeek Chat",
+        reasoning: false,
+        input: ["text"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: 64000,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+      {
+        id: "deepseek-reasoner",
+        name: "DeepSeek Reasoner",
+        reasoning: true,
+        input: ["text"],
+        cost: GATEWAYZ_DEFAULT_COST,
+        contextWindow: 64000,
+        maxTokens: GATEWAYZ_DEFAULT_MAX_TOKENS,
+      },
+    ],
+  };
+}
+
 export async function resolveImplicitProviders(params: {
   agentDir: string;
 }): Promise<ModelsConfig["providers"]> {
@@ -459,6 +550,13 @@ export async function resolveImplicitProviders(params: {
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
   if (ollamaKey) {
     providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+  }
+
+  const gatewayzKey =
+    resolveEnvApiKeyVarName("gatewayz") ??
+    resolveApiKeyFromProfiles({ provider: "gatewayz", store: authStore });
+  if (gatewayzKey) {
+    providers.gatewayz = { ...buildGatewayzProvider(), apiKey: gatewayzKey };
   }
 
   return providers;
